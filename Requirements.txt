@@ -1,0 +1,11 @@
+flask==3.0.0
+flask-cors==4.0.0
+anthropic==0.34.0
+langchain==0.2.16
+langchain-community==0.2.16
+faiss-cpu==1.13.0
+sentence-transformers==3.0.1
+nltk==3.8.1
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.5.1

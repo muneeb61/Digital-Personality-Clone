@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PersonaClone — Your AI Digital Twin</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1117;
+    --surface2: #161b22;
+    --border: #21262d;
+    --accent: #00f5d4;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --danger: #f85149;
+    --glow: 0 0 20px rgba(0,245,212,0.2);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,212,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,212,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Header ── */
+  header {
+    position: relative; z-index: 10;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(10px);
+    background: rgba(8,12,16,0.8);
+  }
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--muted); }
+  .badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 20px;
+    letter-spacing: 2px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* ── Layout ── */
+  main {
+    position: relative; z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  /* ── Steps ── */
+  .steps {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 40px;
+    position: relative;
+  }
+  .steps::after {
+    content: '';
+    position: absolute;
+    bottom: -10px; left: 0; right: 0;
+    height: 1px;
+    background: var(--border);
+  }
+  .step-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    padding: 8px 16px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .step-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,245,212,0.06);
+    box-shadow: var(--glow);
+  }
+  .step-btn.done {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  /* ── Panels ── */
+  .panel { display: none; animation: fadeIn 0.4s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 60px 0 40px;
+  }
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 600;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e6edf3 0%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 520px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(0,245,212,0.3); }
+  .card-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--accent);
+  }
+
+  /* ── Upload Zone ── */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 48px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(0,245,212,0.04);
+  }
+  .upload-zone input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+  }
+  .upload-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .upload-zone h3 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .upload-zone p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* ── Form Elements ── */
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+  input[type=text], input[type=password], select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: var(--glow); }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #00d4b8; transform: translateY(-1px); box-shadow: var(--glow); }
+  .btn-outline {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── Stats Grid ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.8rem;
+    color: var(--accent);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── Trait Pills ── */
+  .traits {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 16px;
+  }
+  .trait {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-family: 'Space Mono', monospace;
+    border: 1px solid;
+  }
+  .trait.green { border-color: var(--accent); color: var(--accent); background: rgba(0,245,212,0.08); }
+  .trait.purple { border-color: var(--accent2); color: var(--accent2); background: rgba(124,58,237,0.08); }
+  .trait.amber { border-color: var(--accent3); color: var(--accent3); background: rgba(245,158,11,0.08); }
+
+  /* ── Chat Interface ── */
+  .chat-container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 20px;
+    height: 72vh;
+    min-height: 500px;
+  }
+  .chat-sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .clone-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin: 0 auto 8px;
+    box-shadow: var(--glow);
+    animation: avatarPulse 3s infinite;
+  }
+  @keyframes avatarPulse {
+    0%,100% { box-shadow: 0 0 20px rgba(0,245,212,0.3); }
+    50% { box-shadow: 0 0 40px rgba(0,245,212,0.5), 0 0 60px rgba(124,58,237,0.2); }
+  }
+  .clone-name {
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .clone-status {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .sidebar-stat {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.8rem;
+  }
+  .sidebar-stat-label { color: var(--muted); margin-bottom: 4px; font-size: 0.72rem; }
+  .sidebar-stat-value { color: var(--text); font-weight: 500; }
+
+  .chat-main {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .chat-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface2);
+  }
+  .chat-header-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-behavior: smooth;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg {
+    max-width: 75%;
+    animation: msgIn 0.3s ease;
+  }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg.user { align-self: flex-end; }
+  .msg.clone { align-self: flex-start; }
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .msg.user .msg-bubble {
+    background: var(--accent2);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.clone .msg-bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+  .msg-meta {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 4px;
+    padding: 0 4px;
+  }
+  .msg.user .msg-meta { text-align: right; }
+
+  .typing-indicator {
+    display: flex; gap: 4px; align-items: center;
+    padding: 14px 18px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+    width: fit-content;
+  }
+  .typing-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: typingBounce 1.2s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .chat-input-area {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 12px; align-items: flex-end;
+    background: var(--surface2);
+  }
+  #chatInput {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 0.92rem;
+    font-family: 'DM Sans', sans-serif;
+    resize: none;
+    outline: none;
+    max-height: 100px;
+    transition: border-color 0.2s;
+    margin-bottom: 0;
+  }
+  #chatInput:focus { border-color: var(--accent); }
+  #chatInput::placeholder { color: var(--muted); }
+  .send-btn {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: #00d4b8; transform: scale(1.05); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── API key input ── */
+  .api-key-bar {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex; gap: 12px; align-items: center;
+    flex-wrap: wrap;
+  }
+  .api-key-bar label { margin: 0; flex-shrink: 0; }
+  .api-key-bar input {
+    flex: 1;
+    min-width: 200px;
+    margin-bottom: 0;
+    background: var(--surface);
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 4px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    width: 0;
+  }
+
+  /* ── Alert ── */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .alert.error { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.3); color: #f85149; }
+  .alert.success { background: rgba(0,245,212,0.08); border: 1px solid rgba(0,245,212,0.3); color: var(--accent); }
+  .alert.show { display: block; }
+
+  /* ── Word cloud ── */
+  .word-cloud {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 8px;
+  }
+  .word-pill {
+    padding: 4px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .word-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Sender picker ── */
+  .sender-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sender-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.92rem;
+  }
+  .sender-option:hover { border-color: var(--accent); background: rgba(0,245,212,0.04); }
+  .sender-option.selected { border-color: var(--accent); background: rgba(0,245,212,0.08); }
+  .sender-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    border: 2px solid var(--border);
+  }
+  .sender-option.selected .sender-dot { background: var(--accent); border-color: var(--accent); }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    header { padding: 16px 20px; }
+    main { padding: 24px 16px; }
+    .chat-container { grid-template-columns: 1fr; height: auto; }
+    .chat-sidebar { display: none; }
+    .chat-main { height: 70vh; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Persona<span>Clone</span></div>
+  <div class="badge">AI DIGITAL TWIN</div>
+</header>
+
+<main>
+  <!-- Step Navigation -->
+  <div class="steps">
+    <button class="step-btn active" id="s1" onclick="goStep(1)">01 / Upload</button>
+    <button class="step-btn" id="s2" onclick="goStep(2)">02 / Analyze</button>
+    <button class="step-btn" id="s3" onclick="goStep(3)">03 / Chat</button>
+  </div>
+
+  <!-- ── STEP 1: Upload ── -->
+  <div class="panel active" id="step1">
+    <div class="hero">
+      <div class="hero-tag">// digital twin engine</div>
+      <h1>Clone Your<br/>Personality</h1>
+      <p>Upload your WhatsApp chat export. The AI studies your writing patterns, tone, and vocabulary — then becomes you.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Upload Chat Export</div>
+      <div class="alert" id="uploadAlert"></div>
+
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept=".txt"/>
+        <span class="upload-icon">📂</span>
+        <h3>Drop your WhatsApp .txt file here</h3>
+        <p>Export chat → Without Media → Upload here</p>
+      </div>
+
+      <div id="fileInfo" style="display:none; margin-top:16px; padding:14px; background:var(--surface2); border-radius:8px; font-size:0.87rem; color:var(--muted);">
+        <span id="fileName"></span>
+      </div>
+
+      <!-- Sender selection (shown if multi-participant) -->
+      <div id="senderPicker" style="display:none; margin-top:24px;">
+        <label>WHOSE PERSONALITY TO CLONE?</label>
+        <div class="sender-list" id="senderList"></div>
+        <button class="btn btn-primary" style="margin-top:16px;" onclick="confirmSender()">Confirm & Build Profile</button>
+      </div>
+
+      <div id="singleUploadBtn" style="margin-top:20px; display:none;">
+        <button class="btn btn-primary" onclick="uploadFile()">⚡ Analyze & Build Clone</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: Analyze ── -->
+  <div class="panel" id="step2">
+    <div class="card">
+      <div class="card-title">Personality Analysis</div>
+      <div id="processingState" style="text-align:center; padding: 40px 0; display:none;">
+        <div style="font-size:2rem; margin-bottom:16px;">🧠</div>
+        <div style="font-size:1rem; color:var(--muted); margin-bottom:20px;">Processing your chat data...</div>
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div style="font-size:0.8rem; color:var(--accent); margin-top:8px; font-family:'Space Mono',monospace;" id="progressLabel">Parsing messages...</div>
+      </div>
+      <div id="analysisResults" style="display:none;">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div style="margin-top:24px;">
+          <label>DOMINANT TRAITS</label>
+          <div class="traits" id="traitsContainer"></div>
+        </div>
+        <div style="margin-top:24px;">
+          <label>MOST USED WORDS</label>
+          <div class="word-cloud" id="wordCloud"></div>
+        </div>
+        <div style="margin-top:28px;">
+          <button class="btn btn-primary" onclick="goStep(3)">💬 Chat with Your Clone →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: Chat ── -->
+  <div class="panel" id="step3">
+    <!-- API Key bar -->
+    <div class="api-key-bar">
+      <label>LLM PROVIDER</label>
+      <select id="providerSelect" onchange="updatePlaceholder()" style="width:auto; min-width:140px; margin-bottom:0;">
+        <option value="groq">Groq (Free)</option>
+        <option value="anthropic">Anthropic Claude</option>
+        <option value="openai">OpenAI GPT</option>
+      </select>
+      <input type="password" id="apiKeyInput" placeholder="gsk_..." style="flex:1; min-width:200px; margin-bottom:0;" />
+      <button class="btn btn-outline" onclick="saveKey()">Save</button>
+    </div>
+
+    <div class="alert" id="chatAlert"></div>
+
+    <div class="chat-container">
+      <!-- Sidebar -->
+      <div class="chat-sidebar">
+        <div class="clone-avatar">🤖</div>
+        <div class="clone-name" id="sidebarName">Your Clone</div>
+        <div class="clone-status">Active · RAG-powered</div>
+        <div class="sidebar-stat">
+          <div class="sidebar-stat-label">Messages Trained On</div>
+          <div class="sidebar-stat-value" id="sidebarMsgs">—</div>
+        </div>
+        <div class="sidebar-stat">
+          <div class="sidebar-stat-label">Tone</div>
+          <div class="sidebar-stat-value" id="sidebarTone">—</div>
+        </div>
+        <div class="sidebar-stat">
+          <div class="sidebar-stat-label">Style</div>
+          <div class="sidebar-stat-value" id="sidebarStyle">—</div>
+        </div>
+        <div class="sidebar-stat">
+          <div class="sidebar-stat-label">Vocabulary</div>
+          <div class="sidebar-stat-value" id="sidebarVocab">—% richness</div>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="chat-header-dot"></div>
+          <span style="font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--accent);" id="chatHeaderName">Clone Active</span>
+          <span style="font-size:0.75rem; color:var(--muted); margin-left:auto;">RAG + NLP</span>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg clone">
+            <div class="msg-bubble">👋 Hey! I'm your AI clone. I've studied your messages and I'm ready to respond just like you would. Ask me anything!</div>
+            <div class="msg-meta">Clone · just now</div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <textarea id="chatInput" rows="1" placeholder="Type a message..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let currentStep = 1;
+  let profileData = null;
+  let selectedSender = null;
+  let rawText = null;
+  let chatHistory = [];
+  let apiKey = localStorage.getItem('pc_api_key') || '';
+
+  if (apiKey) document.getElementById('apiKeyInput').value = apiKey;
+
+  // ── Navigation ─────────────────────────────────────────────────────────────
+  function goStep(n) {
+    if (n > 1 && !profileData && n === 3) return;
+    document.querySelectorAll('.panel').forEach((p,i) => {
+      p.classList.toggle('active', i+1 === n);
+    });
+    document.querySelectorAll('.step-btn').forEach((b,i) => {
+      b.classList.toggle('active', i+1 === n);
+      b.classList.toggle('done', i+1 < n);
+    });
+    currentStep = n;
+  }
+
+  // ── File Upload ────────────────────────────────────────────────────────────
+  const uploadZone = document.getElementById('uploadZone');
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+  document.getElementById('fileInput').addEventListener('change', e => {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file) {
+    document.getElementById('fileName').textContent = `📄 ${file.name} · ${(file.size/1024).toFixed(1)} KB`;
+    document.getElementById('fileInfo').style.display = 'block';
+    document.getElementById('singleUploadBtn').style.display = 'block';
+    document.getElementById('senderPicker').style.display = 'none';
+  }
+
+  async function uploadFile(forcedSender = null) {
+    const fileInput = document.getElementById('fileInput');
+    if (!fileInput.files[0]) { showAlert('uploadAlert', 'Please select a file first.', 'error'); return; }
+
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    if (forcedSender) formData.append('target_user', forcedSender);
+
+    showAlert('uploadAlert', '', '');
+    goStep(2);
+    document.getElementById('processingState').style.display = 'block';
+    document.getElementById('analysisResults').style.display = 'none';
+    animateProgress();
+
+    try {
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      const data = await res.json();
+
+      if (data.needs_selection) {
+        goStep(1);
+        document.getElementById('singleUploadBtn').style.display = 'none';
+        rawText = data.raw_text;
+        showSenderPicker(data.senders, data.detected);
+        return;
+      }
+
+      if (data.error) { showAlert('uploadAlert', data.error, 'error'); goStep(1); return; }
+
+      profileData = data.profile;
+      renderAnalysis(profileData);
+    } catch(e) {
+      showAlert('uploadAlert', 'Connection error. Is the Flask server running?', 'error');
+      goStep(1);
+    }
+  }
+
+  function showSenderPicker(senders, detected) {
+    const picker = document.getElementById('senderPicker');
+    const list = document.getElementById('senderList');
+    picker.style.display = 'block';
+    list.innerHTML = '';
+    senders.forEach(s => {
+      const el = document.createElement('div');
+      el.className = 'sender-option' + (s === detected ? ' selected' : '');
+      if (s === detected) selectedSender = s;
+      el.innerHTML = `<div class="sender-dot"></div><span>${s}</span>${s===detected ? ' <span style="color:var(--accent);font-size:0.75rem;margin-left:auto;">Most frequent</span>' : ''}`;
+      el.onclick = () => {
+        document.querySelectorAll('.sender-option').forEach(x => x.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedSender = s;
+      };
+      list.appendChild(el);
+    });
+  }
+
+  function confirmSender() {
+    if (!selectedSender) return;
+    uploadFile(selectedSender);
+  }
+
+  function animateProgress() {
+    const bar = document.getElementById('progressBar');
+    const label = document.getElementById('progressLabel');
+    const steps = [
+      [10, 'Parsing WhatsApp messages...'],
+      [30, 'Isolating your messages...'],
+      [50, 'Running NLP analysis...'],
+      [70, 'Building personality profile...'],
+      [85, 'Creating vector embeddings...'],
+      [95, 'Indexing with FAISS...'],
+    ];
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i >= steps.length) { clearInterval(interval); return; }
+      bar.style.width = steps[i][0] + '%';
+      label.textContent = steps[i][1];
+      i++;
+    }, 900);
+  }
+
+  function renderAnalysis(profile) {
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('progressLabel').textContent = '✓ Profile built successfully!';
+    setTimeout(() => {
+      document.getElementById('processingState').style.display = 'none';
+      document.getElementById('analysisResults').style.display = 'block';
+    }, 600);
+
+    const s = profile.stats;
+    const statsGrid = document.getElementById('statsGrid');
+    statsGrid.innerHTML = `
+      <div class="stat-card"><div class="stat-value">${s.total_messages.toLocaleString()}</div><div class="stat-label">Messages</div></div>
+      <div class="stat-card"><div class="stat-value">${s.avg_msg_length}</div><div class="stat-label">Avg Words</div></div>
+      <div class="stat-card"><div class="stat-value">${s.vocab_richness}%</div><div class="stat-label">Vocab Richness</div></div>
+      <div class="stat-card"><div class="stat-value">${s.positivity}%</div><div class="stat-label">Positivity</div></div>
+      <div class="stat-card"><div class="stat-value">${s.emoji_count}</div><div class="stat-label">Emojis Used</div></div>
+    `;
+
+    const traits = document.getElementById('traitsContainer');
+    const traitList = [
+      { label: s.tone, cls: 'green' },
+      { label: s.verbosity, cls: 'amber' },
+      { label: s.expressiveness, cls: 'purple' },
+    ];
+    traits.innerHTML = traitList.map(t => `<div class="trait ${t.cls}">${t.label}</div>`).join('');
+
+    const wc = document.getElementById('wordCloud');
+    wc.innerHTML = s.top_words.map(w => `<div class="word-pill">${w}</div>`).join('');
+
+    // Update sidebar
+    document.getElementById('sidebarName').textContent = profile.username + "'s Clone";
+    document.getElementById('sidebarMsgs').textContent = s.total_messages.toLocaleString();
+    document.getElementById('sidebarTone').textContent = s.tone;
+    document.getElementById('sidebarStyle').textContent = s.verbosity;
+    document.getElementById('sidebarVocab').textContent = s.vocab_richness + '% richness';
+    document.getElementById('chatHeaderName').textContent = profile.username + "'s Clone";
+  }
+
+  // ── Chat ───────────────────────────────────────────────────────────────────
+  function updatePlaceholder() {
+    const p = document.getElementById('providerSelect').value;
+    const placeholders = { groq: 'gsk_...', anthropic: 'sk-ant-...', openai: 'sk-...' };
+    document.getElementById('apiKeyInput').placeholder = placeholders[p] || 'API key...';
+    const saved = localStorage.getItem('pc_key_' + p) || '';
+    document.getElementById('apiKeyInput').value = saved;
+  }
+
+  function saveKey() {
+    apiKey = document.getElementById('apiKeyInput').value.trim();
+    const provider = document.getElementById('providerSelect').value;
+    localStorage.setItem('pc_key_' + provider, apiKey);
+    showAlert('chatAlert', '✓ ' + provider.toUpperCase() + ' key saved', 'success');
+    setTimeout(() => document.getElementById('chatAlert').classList.remove('show'), 2000);
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    if (!profileData) { showAlert('chatAlert', 'Please upload a chat file first.', 'error'); return; }
+    if (!apiKey) { showAlert('chatAlert', 'Please enter your Anthropic API key.', 'error'); return; }
+
+    addMessage('user', msg);
+    chatHistory.push({ role: 'user', content: msg });
+    input.value = '';
+    input.style.height = 'auto';
+
+    const sendBtn = document.getElementById('sendBtn');
+    sendBtn.disabled = true;
+    const typingEl = addTyping();
+
+    try {
+      const provider = document.getElementById('providerSelect').value;
+      apiKey = localStorage.getItem('pc_key_' + provider) || document.getElementById('apiKeyInput').value.trim();
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          profile_id: profileData.profile_id,
+          message: msg,
+          api_key: apiKey,
+          provider: provider,
+          history: chatHistory.slice(-10)
+        })
+      });
+      const data = await res.json();
+      typingEl.remove();
+      if (data.error) {
+        addMessage('clone', '⚠️ Error: ' + data.error);
+      } else {
+        addMessage('clone', data.reply);
+        chatHistory.push({ role: 'assistant', content: data.reply });
+      }
+    } catch(e) {
+      typingEl.remove();
+      addMessage('clone', '⚠️ Connection error. Check that the Flask server is running.');
+    }
+    sendBtn.disabled = false;
+  }
+
+  function addMessage(role, text) {
+    const msgs = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    const time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    div.innerHTML = `
+      <div class="msg-bubble">${text}</div>
+      <div class="msg-meta">${role === 'user' ? 'You' : 'Clone'} · ${time}</div>
+    `;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  function addTyping() {
+    const msgs = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg clone';
+    div.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  function showAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = `alert ${type} ${msg ? 'show' : ''}`;
+  }
+</script>
+</body>
+</html>
