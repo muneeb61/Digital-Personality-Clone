@@ -616,14 +616,21 @@
     </div>
 
     <div class="card">
-      <div class="card-title">Upload Chat Export</div>
+      <div class="card-title">Upload or Paste Chat</div>
       <div class="alert" id="uploadAlert"></div>
 
       <div class="upload-zone" id="uploadZone">
-        <input type="file" id="fileInput" accept=".txt"/>
+        <input type="file" id="fileInput" accept=".txt,.json,.csv,.text"/>
         <span class="upload-icon">📂</span>
-        <h3>Drop your WhatsApp .txt file here</h3>
-        <p>Export chat → Without Media → Upload here</p>
+        <h3>Drop any chat file or paste text below</h3>
+        <p>Supports WhatsApp · Telegram · Discord · ChatGPT · iMessage · Plain text</p>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label style="margin-bottom:6px; display:block;">OR PASTE CHAT TEXT DIRECTLY</label>
+        <textarea id="pasteInput" placeholder="Paste any chat here — WhatsApp, ChatGPT, Discord, plain text messages..." 
+          style="width:100%; height:130px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.88rem; resize:vertical; outline:none;"
+          oninput="handlePaste(this)"></textarea>
       </div>
 
       <div id="fileInfo" style="display:none; margin-top:16px; padding:14px; background:var(--surface2); border-radius:8px; font-size:0.87rem; color:var(--muted);">
@@ -770,6 +777,13 @@
     if (e.target.files[0]) handleFile(e.target.files[0]);
   });
 
+  function handlePaste(el) {
+    if (el.value.trim().length > 50) {
+      document.getElementById('singleUploadBtn').style.display = 'block';
+      document.getElementById('fileInfo').style.display = 'none';
+    }
+  }
+
   function handleFile(file) {
     document.getElementById('fileName').textContent = `📄 ${file.name} · ${(file.size/1024).toFixed(1)} KB`;
     document.getElementById('fileInfo').style.display = 'block';
@@ -779,10 +793,20 @@
 
   async function uploadFile(forcedSender = null) {
     const fileInput = document.getElementById('fileInput');
-    if (!fileInput.files[0]) { showAlert('uploadAlert', 'Please select a file first.', 'error'); return; }
+    const pasteText = document.getElementById('pasteInput').value.trim();
 
     const formData = new FormData();
-    formData.append('file', fileInput.files[0]);
+
+    if (pasteText.length > 50) {
+      // Create a blob from pasted text
+      const blob = new Blob([pasteText], { type: 'text/plain' });
+      formData.append('file', blob, 'pasted_chat.txt');
+    } else if (fileInput.files[0]) {
+      formData.append('file', fileInput.files[0]);
+    } else {
+      showAlert('uploadAlert', 'Please upload a file or paste chat text.', 'error'); return;
+    }
+
     if (forcedSender) formData.append('target_user', forcedSender);
 
     showAlert('uploadAlert', '', '');

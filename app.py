@@ -13,6 +13,8 @@ from nltk.tokenize import word_tokenize, sent_tokenize
 from nltk.corpus import stopwords
 from nltk.sentiment import SentimentIntensityAnalyzer
 
+from parser import detect_and_parse
+
 # LangChain + RAG
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
@@ -247,7 +249,7 @@ def upload_chat():
     file = request.files['file']
     target_user = request.form.get('target_user', '').strip() or None
     text = file.read().decode('utf-8', errors='ignore')
-    user_messages, detected_user, all_senders, all_messages = parse_whatsapp(text, target_user)
+    user_messages, detected_user, all_senders, fmt = detect_and_parse(text, target_user)
 
     if not user_messages:
         return jsonify({'error': 'No messages found. Check file format.'}), 400
@@ -269,6 +271,7 @@ def upload_chat():
         'profile_id': profile_id,
         'username': detected_user,
         'message_count': len(user_messages),
+        'format_detected': fmt,
         'personality_summary': analysis['personality_summary'],
         'stats': analysis['stats']
     }
